@@ -1,0 +1,8 @@
+{
+  "name": "nevix-ai",
+  "version": "1.0.0",
+  "main": "ai-server.js",
+  "scripts": {
+    "start": "node ai-server.js"
+  }
+}
