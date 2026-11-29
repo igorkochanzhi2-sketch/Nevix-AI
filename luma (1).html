@@ -1,0 +1,1104 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Лума</title>
+<meta name="theme-color" content="#0a0a0c">
+<style>
+:root{
+  --page:#0a0a0c; --bg:#101014; --sf:#18181e; --sf2:#1f1f27; --ln:#26262f;
+  --tx:#f4f4f7; --mu:#8f8fa0; --ac:#ff3b4e; --at:#ff7d8b;
+  --grad:linear-gradient(135deg,#ff5566,#d6283f 60%,#a30f21);
+}
+body[data-theme="light"]{
+  --page:#eef0f4; --bg:#ffffff; --sf:#f4f5f8; --sf2:#e9ebf0; --ln:#d8dbe3;
+  --tx:#15161a; --mu:#5e6270; --ac:#e02b3f; --at:#c81f33;
+  background:radial-gradient(120% 70% at 50% 0%,#ffffff 0%,#e8eaf0 55%) fixed;
+}
+body[data-theme="light"] .msg.ai{background:#f7f8fa}
+body[data-theme="light"] .msg.me{color:#fff}
+body[data-theme="light"] .msg.err{background:#fde8eb;border-color:#f3bfc6;color:#a3162a}
+body[data-theme="light"] .mbtn{color:#4b4f5c}
+body[data-theme="light"] .sheet .in,body[data-theme="light"] .onb{background:#fff}
+body[data-theme="light"] .toast{background:#fff;color:#15161a}
+body[data-theme="light"] .welcome .hint i{color:#4b4f5c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(120% 70% at 50% 0%,#1c1416 0%,var(--page) 55%) fixed;
+  color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  display:flex;justify-content:center}
+#app{width:100%;max-width:560px;height:100%;background:var(--bg);display:flex;flex-direction:column;
+  overflow:hidden;position:relative}
+@media(min-width:600px){#app{border-left:1px solid var(--ln);border-right:1px solid var(--ln)}}
+
+.top{display:flex;align-items:center;gap:9px;padding:11px 13px;border-bottom:1px solid var(--ln);flex:none}
+.mark{width:34px;height:34px;border-radius:11px;background:var(--grad);display:grid;place-items:center;
+  font-weight:900;font-size:17px;flex:none;box-shadow:0 8px 22px -12px var(--ac)}
+.ttl{flex:1;min-width:0}
+.ttl b{display:block;font-size:16px;font-weight:800}
+.ttl small{display:block;color:var(--mu);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ibtn{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#b9b9c6;
+  background:var(--sf);border:1px solid var(--ln);flex:none;cursor:pointer}
+.ibtn:active{background:var(--sf2)}
+.ibtn span{font-size:16px;line-height:1}.ibtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+.modelbar{display:flex;gap:6px;padding:9px 13px;border-bottom:1px solid var(--ln);flex:none;
+  overflow-x:auto;scrollbar-width:none}
+.modelbar::-webkit-scrollbar{display:none}
+.mchip{flex:none;padding:7px 12px;border-radius:99px;background:var(--sf);border:1px solid var(--ln);
+  color:#a9a9b8;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.mchip.on{background:#2a1218;border-color:#55212c;color:var(--at)}
+
+.chat{flex:1;min-height:0;overflow-y:auto;padding:16px 13px 8px;display:flex;flex-direction:column;gap:6px;
+  background:radial-gradient(90% 40% at 50% 0%,rgba(214,40,63,.055),transparent 70%)}
+.turn{display:flex;gap:9px;align-items:flex-start;margin-bottom:6px}
+.turn.me{flex-direction:row-reverse}
+.msg{max-width:82%;padding:11px 14px;border-radius:16px;font-size:15px;line-height:1.5;
+  white-space:pre-wrap;word-break:break-word}
+.msg.me{background:var(--grad);color:#fff;border-bottom-right-radius:5px;
+  box-shadow:0 8px 22px -14px rgba(214,40,63,.9)}
+.msg.hasimg{max-width:76%;padding:7px 7px 10px}
+.msg.hasimg .txt{padding:0 6px}
+.msg.ai{background:var(--sf);border:1px solid var(--ln);border-bottom-left-radius:5px}
+.msg.err{background:#2a1218;border:1px solid #55212c;color:#ff9aa6;font-size:13.5px}
+.msg.think{color:var(--mu);font-size:13px;background:none;border:0;padding:4px 6px}
+.mava{width:28px;height:28px;border-radius:50%;flex:none;display:grid;place-items:center;
+  font-size:12px;font-weight:900;color:#fff;margin-top:2px}
+.mava.ai{background:var(--grad);box-shadow:0 6px 16px -10px rgba(214,40,63,.9)}
+.mava.u{background:#2a2a35;color:#c9c9d6;border:1px solid var(--ln)}
+.msg{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:default;
+  transition:transform .1s,filter .1s}
+.msg.hold{transform:scale(.975);filter:brightness(1.15)}
+.turn{margin-bottom:9px}
+.dots span{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--mu);margin-right:3px;
+  animation:bl 1s infinite}
+.dots span:nth-child(2){animation-delay:.15s}
+.dots span:nth-child(3){animation-delay:.3s}
+@keyframes bl{0%,100%{opacity:.25}50%{opacity:1}}
+
+.welcome{align-self:center;color:var(--mu);font-size:14px;line-height:1.6;
+  padding:34px 4px 10px;max-width:400px;width:100%;text-align:center}
+.welcome .logo{width:62px;height:62px;border-radius:20px;background:var(--grad);display:grid;place-items:center;
+  font-size:29px;font-weight:900;color:#fff;margin:0 auto 16px;
+  box-shadow:0 20px 44px -20px rgba(214,40,63,.75)}
+.welcome b{display:block;color:var(--tx);font-size:21px;margin-bottom:7px;letter-spacing:-.01em}
+.welcome .cards{display:flex;flex-direction:column;gap:8px;margin-top:22px;text-align:left}
+.welcome .card{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:15px;
+  background:var(--sf);border:1px solid var(--ln);cursor:pointer;transition:transform .1s}
+.welcome .card:active{transform:scale(.985);background:var(--sf2)}
+.welcome .card i{width:34px;height:34px;flex:none;border-radius:11px;background:#2a1218;color:var(--at);
+  display:grid;place-items:center;font-style:normal;font-weight:800;font-size:15px}
+.welcome .card div{min-width:0}
+.welcome .card b{font-size:14px;margin:0 0 2px;display:block}
+.welcome .card small{color:var(--mu);font-size:12px;display:block;overflow:hidden;text-overflow:ellipsis}
+
+.bottom{flex:none;padding:8px 11px calc(10px + env(safe-area-inset-bottom,0px));
+  border-top:1px solid var(--ln);background:var(--bg)}
+.composer{background:var(--sf);border:1px solid var(--ln);border-radius:20px;
+  padding:4px 6px 6px;display:flex;flex-direction:column}
+.composer:focus-within{border-color:#4a2029;box-shadow:0 0 0 3px rgba(214,40,63,.12)}
+.crow{display:flex;align-items:center;gap:6px;border-top:1px solid var(--ln);
+  padding:6px 2px 0;margin-top:2px}
+.abtn{width:32px;height:32px;flex:none;border-radius:50%;border:0;background:none;color:#8f8fa0;
+  display:grid;place-items:center;cursor:pointer}
+.abtn:active{background:var(--sf2)}
+.abtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.abtn.on{color:var(--at)}
+.previews{display:none;gap:7px;padding:8px 6px 2px;overflow-x:auto;scrollbar-width:none}
+.previews.on{display:flex}
+.previews::-webkit-scrollbar{display:none}
+.pv{position:relative;flex:none;width:62px;height:62px;border-radius:11px;overflow:hidden;
+  border:1px solid var(--ln);background:#000}
+.pv img{width:100%;height:100%;object-fit:cover;display:block}
+.pv button{position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;border:0;
+  background:rgba(0,0,0,.72);color:#fff;font-size:11px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.pv .ld{position:absolute;inset:0;display:grid;place-items:center;color:#8f8fa0;font-size:11px}
+.msg .pic{display:block;max-width:100%;border-radius:11px;margin-bottom:6px}
+.mbtn{flex:1;min-width:0;height:32px;padding:0 8px;border:0;background:none;border-radius:9px;
+  color:var(--mu);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;
+  display:flex;align-items:center;gap:6px;text-align:left;overflow:hidden}
+.mbtn:active{background:var(--sf2)}
+.mbtn .mdot{width:6px;height:6px;border-radius:50%;background:var(--ac);flex:none}
+.mbtn .mname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#c9c9d6}
+.mbtn .mcar{color:#6d6d7c;font-size:14px;line-height:1;flex:none}
+#send{width:32px;height:32px;flex:none;border-radius:50%;border:0;background:var(--grad);color:#fff;
+  display:grid;place-items:center;cursor:pointer;transition:opacity .15s,transform .1s}
+#send:disabled{opacity:.35;background:var(--sf2)}
+#send:not(:disabled):active{transform:scale(.93)}
+#send svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#in{width:100%;min-height:42px;max-height:140px;resize:none;padding:10px 9px 4px;
+  border:0;background:none;color:var(--tx);font:inherit;font-size:15px;line-height:1.45;outline:0}
+.ava{width:30px;height:30px;border-radius:50%;background:var(--grad);display:grid;place-items:center;
+  font-size:13px;font-weight:900;color:#fff;flex:none;cursor:pointer;border:1px solid #55212c}
+
+.onb{position:absolute;inset:0;background:var(--bg);z-index:70;display:none;padding:26px 22px;
+  align-items:center;justify-content:center}
+.onb.on{display:flex}
+.onbIn{width:100%;max-width:380px}
+.onb .mark.big{width:56px;height:56px;border-radius:17px;font-size:26px;margin-bottom:20px}
+.onb .step{font-size:11.5px;letter-spacing:.14em;color:var(--at);font-weight:800;margin-bottom:10px}
+.onb h2{margin:0 0 10px;font-size:27px;line-height:1.15;letter-spacing:-.02em}
+.onb p{margin:0 0 20px;color:#a3a3b2;font-size:14.5px;line-height:1.5}
+.onb .fld{background:var(--sf);border:1px solid var(--ln);border-radius:15px;padding:13px 15px;margin-bottom:12px}
+.onb .fld:focus-within{border-color:var(--ac);box-shadow:0 0 0 3px rgba(214,40,63,.14)}
+.onb .fld input{width:100%;background:none;border:0;outline:0;color:var(--tx);font:inherit;font-size:17px;font-weight:700}
+.onb button{width:100%;height:50px;border:0;border-radius:14px;background:var(--grad);color:#fff;
+  font:inherit;font-weight:800;font-size:15.5px;cursor:pointer}
+.onb .gbtn{background:#fff;color:#1b1c22;display:flex;align-items:center;justify-content:center;gap:10px;
+  border:1px solid #dadce0;box-shadow:0 2px 10px -6px rgba(0,0,0,.5)}
+.onb .gbtn:active{background:#f1f3f4}
+.onb .gbtn span{font-weight:700;font-size:15px}
+.onb .pbtn{background:var(--grad)}
+.onb .tiny{color:#5d5d6b;font-size:11.5px;line-height:1.5;margin:14px 0 0;text-align:center}
+.onb .feats{display:flex;flex-direction:column;gap:9px;margin:16px 0 0}
+.onb .feat{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:14px;
+  background:var(--sf);border:1px solid var(--ln)}
+.onb .feat i{width:32px;height:32px;flex:none;border-radius:10px;background:#2a1218;color:var(--at);
+  display:grid;place-items:center;font-style:normal;font-weight:800;font-size:14px}
+.onb .feat b{display:block;font-size:14px;margin-bottom:2px}
+.onb .feat small{display:block;color:var(--mu);font-size:12.5px;line-height:1.45}
+.onb .chips3{display:flex;gap:9px;margin:18px 0 4px}
+.onb .c3{flex:1;padding:12px;border-radius:14px;background:var(--sf);border:1px solid var(--ln);text-align:center}
+.onb .c3 b{display:block;font-size:13.5px;color:var(--at);margin-bottom:3px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.onb .c3 small{color:var(--mu);font-size:11px}
+.onb .done{position:relative;margin-bottom:18px}
+.onb .done::after{content:'';position:absolute;left:34px;top:28px;width:110px;height:110px;border-radius:50%;
+  background:rgba(214,40,63,.18);filter:blur(26px);z-index:-1}
+.imgs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.imgs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:1px solid var(--ln);cursor:pointer}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.6);z-index:50;display:none}
+.scrim.on{display:block}
+.side{position:absolute;left:0;top:0;bottom:0;width:280px;max-width:84%;background:#0d0d11;
+  z-index:55;transform:translateX(-102%);transition:transform .22s ease;
+  border-right:1px solid var(--ln);display:flex;flex-direction:column}
+.side.on{transform:none;box-shadow:20px 0 50px -20px #000}
+.sideIn{flex:1;min-height:0;overflow-y:auto;padding:14px 12px calc(16px + env(safe-area-inset-bottom,0px))}
+.snew{display:flex;align-items:center;gap:11px;padding:12px 14px;border-radius:14px;
+  background:var(--sf);border:1px solid var(--ln);cursor:pointer;margin-bottom:20px}
+.snew:active{background:var(--sf2)}
+.snew i{width:28px;height:28px;flex:none;border-radius:50%;background:var(--grad);color:#fff;
+  display:grid;place-items:center;font-style:normal;font-size:18px;font-weight:700;line-height:1}
+.snew b{font-size:15.5px;font-weight:700}
+.ssep{font-size:11px;letter-spacing:.1em;color:#5d5d6b;font-weight:700;margin:0 4px 10px}
+.sitem{display:flex;align-items:center;gap:12px;padding:11px 9px;border-radius:11px;
+  color:#c9c9d6;font-size:15px;cursor:pointer;margin-bottom:2px}
+.sitem:active,.sitem.on{background:var(--sf2);color:#fff}
+.sitem i{width:22px;height:22px;flex:none;display:grid;place-items:center;color:#9a9aa8}
+.sitem.on i{color:var(--at)}
+.sitem svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sitem .sava{width:22px;height:22px;border-radius:50%;background:var(--grad);color:#fff;
+  font-size:11px;font-weight:900;font-style:normal}
+.sline{height:1px;background:var(--ln);margin:12px 4px}
+.srec{display:flex;flex-direction:column;gap:1px}
+.srec .r{padding:10px 9px;border-radius:10px;color:#a9a9b8;font-size:14px;cursor:pointer;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.srec .r:active{background:var(--sf2)}
+.srec .r.on{background:var(--sf2);color:#fff}
+.srec .r span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srec .r b{flex:none;color:#5d5d6b;font-size:11px;font-weight:600}
+.srec .empty{color:#5d5d6b;font-size:13px;padding:8px 9px;line-height:1.5}
+.sheet{position:absolute;inset:0;background:rgba(0,0,0,.6);display:none;z-index:40;align-items:flex-end}
+.sheet.on{display:flex}
+.sheet .in{width:100%;background:var(--bg);border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));
+  max-height:84%;overflow:auto;border-top:1px solid var(--ln)}
+.sheet h3{margin:0 0 12px;font-size:17px;display:flex;align-items:center;gap:8px}
+.sheet h3 span{flex:1}
+.sheet h3 button{background:none;border:0;color:var(--mu);font-size:22px;line-height:1;cursor:pointer}
+.sep{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:#5d5d6b;margin:14px 0 8px}
+.row{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--sf);
+  border:1px solid var(--ln);margin-bottom:8px;cursor:pointer}
+.row:active{background:var(--sf2)}
+.row i{width:32px;height:32px;flex:none;border-radius:10px;background:#2a1218;color:var(--at);
+  display:grid;place-items:center;font-style:normal;font-weight:800;font-size:14px}
+.row div{flex:1;min-width:0}
+.row b{display:block;font-size:14.5px}
+.row small{display:block;color:var(--mu);font-size:12px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toast{position:absolute;left:13px;right:13px;bottom:118px;background:#1f1f27;border:1px solid var(--ln);
+  border-radius:13px;padding:11px 14px;font-size:13.5px;text-align:center;z-index:35;
+  box-shadow:0 14px 30px -16px #000}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div class="top">
+    <button class="ibtn" id="menuBtn" title="Меню">
+      <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <div class="mark">Λ</div>
+    <div class="ttl"><b>Лума</b><small id="state">готова</small></div>
+  </div>
+
+  <div class="chat" id="chat"></div>
+
+  <div class="bottom">
+    <div class="composer">
+      <div class="previews" id="previews"></div>
+      <textarea id="in" rows="1" placeholder="Спроси что угодно…"></textarea>
+      <div class="crow">
+        <button id="attach" class="abtn" title="Прикрепить фото">
+          <svg viewBox="0 0 24 24"><path d="M21.4 11.1l-9.2 9.2a5.4 5.4 0 0 1-7.6-7.6l9.2-9.2a3.6 3.6 0 1 1 5.1 5.1l-9.2 9.2a1.8 1.8 0 1 1-2.6-2.6l8.2-8.2"/></svg>
+        </button>
+        <input type="file" id="fileIn" accept="image/*" multiple hidden>
+        <button id="mbtn" class="mbtn" title="Выбрать модель">
+          <span class="mdot"></span><span class="mname" id="mcur">Модель</span><span class="mcar">⌄</span>
+        </button>
+        <button id="send" title="Отправить" disabled>
+          <svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="scrim" id="scrim"></div>
+  <aside class="side" id="side">
+    <div class="sideIn">
+      <div class="snew" id="sNew"><i>+</i><b>Новый чат</b></div>
+
+      <div class="ssep">РАБОЧЕЕ ПРОСТРАНСТВО</div>
+      <div class="sitem on" id="sChats"><i>
+        <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H8l-4 3V6a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/></svg>
+      </i><span>Мои чаты</span></div>
+      <div class="sitem" id="sImages"><i>
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M5 18l5-5 4 4 3-3 2 2"/></svg>
+      </i><span>Изображения</span></div>
+
+      <div class="sline"></div>
+      <div class="ssep">НЕДАВНИЕ</div>
+      <div class="srec" id="sRecent"></div>
+
+      <div class="sline"></div>
+      <div class="sitem" id="sSet"><i>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </i><span>Настройки</span></div>
+      <div class="sitem" id="sProf"><i class="sava">N</i><span>Мой профиль</span></div>
+    </div>
+  </aside>
+
+  <div class="onb" id="onb">
+    <!-- 1. вход -->
+    <div class="onbIn" id="onbStep1">
+      <div class="mark big" id="onbMark">Λ</div>
+      <div class="step">01 / ВХОД</div>
+      <h2>Добро пожаловать</h2>
+      <p>Войди через Google — это единственный вход. Почту и файлы не тронем, нужен только профиль.</p>
+      <button class="gbtn" id="googleBtn">
+        <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
+          <path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.2-2.2H12v4.2h6.6c-.1 1.1-.8 2.8-2.4 3.9l-.1.1 3.6 2.8.2.1c2.2-2.1 3.6-5.1 3.6-8.9z"/>
+          <path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.8-2.8l-3.7-2.9c-1 .7-2.3 1.2-4.1 1.2-3.2 0-5.9-2.1-6.8-5l-.1.1-3.7 2.9-.1.1C3.2 21.3 7.3 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.2 14.5a7.4 7.4 0 0 1 0-4.9V9.5L1.4 6.6l-.1.1a12 12 0 0 0 0 10.7l3.9-2.9z"/>
+          <path fill="#EA4335" d="M12 4.8c2.3 0 3.8 1 4.7 1.8l3.4-3.3C18 1.2 15.2 0 12 0 7.3 0 3.2 2.7 1.3 6.6l3.9 2.9C6.1 6.6 8.8 4.8 12 4.8z"/>
+        </svg>
+        <span>Войти через Google</span>
+      </button>
+      <p class="tiny">Пароли Лума не хранит. Чаты остаются в этом браузере.</p>
+    </div>
+
+    <!-- 2. о Луме -->
+    <div class="onbIn" id="onbStep2" style="display:none">
+      <div class="mark big">Λ</div>
+      <div class="step">02 / ЗНАКОМСТВО</div>
+      <h2 id="onbHi">Привет!</h2>
+      <p>Лума — это чат с несколькими нейросетями сразу. Вот что она умеет:</p>
+      <div class="feats">
+        <div class="feat"><i>◆</i><div><b>Много моделей</b><small>Gemini и бесплатные модели OpenRouter — переключаешь внизу</small></div></div>
+        <div class="feat"><i>↺</i><div><b>Помнит разговор</b><small>можешь спрашивать «а что ты имел в виду выше»</small></div></div>
+        <div class="feat"><i>▣</i><div><b>Понимает фото</b><small>прикрепи скрепкой — расскажет, что на снимке</small></div></div>
+        <div class="feat"><i>◫</i><div><b>Хранит чаты</b><small>все диалоги в боковом меню, слева сверху</small></div></div>
+      </div>
+      <button class="pbtn" id="onbNext2" style="margin-top:16px">Дальше</button>
+    </div>
+
+    <!-- 3. готово -->
+    <div class="onbIn" id="onbStep3" style="display:none;">
+      <div class="done"><div class="mark big">Λ</div></div>
+      <div class="step">03 / ГОТОВО</div>
+      <h2>Всё настроено</h2>
+      <p id="onbReady">Можно начинать. Если что-то не работает — настройки в меню слева.</p>
+      <div class="chips3">
+        <div class="c3"><b id="cModel">—</b><small>модель</small></div>
+        <div class="c3"><b id="cServer">проверка</b><small>сервер</small></div>
+      </div>
+      <button class="pbtn" id="onbFinish">Начат общение</button>
+    </div>
+  </div>
+
+  <div class="sheet" id="sheet"><div class="in" id="sheetIn"></div></div>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [].slice.call(document.querySelectorAll(s));
+const chatEl = $('#chat'), inEl = $('#in'), sendBtn = $('#send'), stateEl = $('#state');
+const sheet = $('#sheet'), sheetIn = $('#sheetIn');
+
+const LS_USER = 'luma.user';
+const LS_BRIDGE = 'luma.bridge';
+const LS_MODEL  = 'luma.model';
+const LS_HIST   = 'luma.hist';
+const LS_CHATS  = 'luma.chats';
+const LS_CUR    = 'luma.cur';
+const DEFAULT_BRIDGE = 'https://nevix-ai.onrender.com';
+
+let messages = [];      // диалог: {role:'user'|'assistant', content:''}
+let models = [];        // [{id, name, src}]
+let busy = false;
+let pending = [];   // прикреплённые фото: dataURL
+
+function bridge(){ return (localStorage.getItem(LS_BRIDGE) || DEFAULT_BRIDGE).replace(/\/+$/, ''); }
+function model(){ return localStorage.getItem(LS_MODEL) || ''; }
+function modelObj(){ return models.find(x => x.id === model()) || models[0] || null; }
+function setModel(id){
+  localStorage.setItem(LS_MODEL, id);
+  const o = modelObj();
+  stateEl.textContent = o ? o.name : 'готова';
+  paintModels();
+}
+
+function esc(t){
+  return String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+}
+function toast(text){
+  const e = document.createElement('div');
+  e.className = 'toast'; e.textContent = text;
+  $('#app').append(e); setTimeout(() => e.remove(), 3200);
+}
+
+/* ── рисование ─────────────────────────────────────────── */
+function paintModels(){
+  const cur = modelObj();
+  const lbl = $('#mcur');
+  if (lbl) lbl.textContent = cur ? 'Модель · ' + shortName(cur.name) : 'Модель';
+}
+
+function shortName(n){
+  return String(n).replace(' · free','').replace(' · Google','').replace(' · бесплатные','').slice(0, 16);
+}
+
+function openModelSheet(){
+  if (!models.length){ toast('Список моделей ещё не загрузился'); return; }
+  const cur = model();
+  const google = models.filter(m => m.src === 'gemini');
+  const free = models.filter(m => m.src === 'openrouter');
+  const block = (title, arr) => arr.length
+    ? '<div class="sep">' + title + '</div>' + arr.map(m =>
+        '<div class="row" data-m="' + esc(m.id) + '" style="' + (m.id === cur ? 'border-color:#55212c;background:#1e1116' : '') + '">'
+        + '<i>' + (m.id === cur ? '✓' : '·') + '</i>'
+        + '<div><b>' + esc(shortName(m.name)) + '</b><small>' + esc(m.id) + '</small></div></div>').join('')
+    : '';
+  openSheet('<h3><span>Модель</span><button id="cs">×</button></h3>'
+    + '<p style="color:#8f8fa0;font-size:13px;margin:0 0 6px">Чем отвечать. Бесплатные модели OpenRouter помечены — лимит запросов в день.</p>'
+    + block('Google Gemini', google) + block('Бесплатные', free));
+  $('#cs').addEventListener('click', closeSheet);
+  $$('#sheetIn [data-m]').forEach(el => el.addEventListener('click', () => {
+    setModel(el.dataset.m);
+    const o = modelObj();
+    closeSheet(); toast('Модель: ' + (o ? shortName(o.name) : el.dataset.m));
+  }));
+}
+
+/* ── профиль ───────────────────────────────────────────── */
+function userName(){ return localStorage.getItem(LS_USER) || ''; }
+function setUser(n){ localStorage.setItem(LS_USER, n); paintUser(); paintProf(); }
+function paintProf(){
+  const a = $('#sProf');
+  if (!a) return;
+  const av = a.querySelector('.sava');
+  const nm = a.querySelector('span');
+  const u = userName();
+  if (av) av.textContent = u ? u[0].toUpperCase() : '?';
+  if (nm) nm.textContent = u || 'Мой профиль';
+}
+
+function paintUser(){
+  const u = userName();
+  const a = $('#avaBtn');
+  if (a) a.textContent = u ? u[0].toUpperCase() : '?';
+  const w = chatEl.querySelector('.welcome b');
+  if (w && u) w.textContent = 'Привет, ' + u + '!';
+}
+let onbStep = 1;
+
+function showOnb(){
+  if (onbStep < 1) onbStep = 1;
+  paintOnb();
+  $('#onb').classList.add('on');
+}
+
+function paintOnb(){
+  const a = $('#onbStep1'), b = $('#onbStep2'), c = $('#onbStep3');
+  if (!a) return;
+  a.style.display = onbStep === 1 ? 'block' : 'none';
+  b.style.display = onbStep === 2 ? 'block' : 'none';
+  c.style.display = onbStep === 3 ? 'block' : 'none';
+  const hi = $('#onbHi');
+  if (hi) hi.textContent = userName() ? 'Привет, ' + userName() + '!' : 'Привет!';
+  if (onbStep === 3){
+    const o = modelObj();
+    const cm = $('#cModel'); if (cm) cm.textContent = o ? shortName(o.name) : '—';
+    const cs = $('#cServer');
+    if (cs && !cs.dataset.done){
+      cs.textContent = '…';
+      fetch(bridge() + '/health').then(r => r.json()).then(d => {
+        cs.textContent = d.ok ? (d.hasOpenRouter ? 'онлайн' : 'Gemini') : 'ошибка';
+        cs.dataset.done = '1';
+      }).catch(() => { cs.textContent = 'нет связи'; cs.dataset.done = '1'; });
+    }
+  }
+}
+
+function onbFinishAll(){
+  $('#onb').classList.remove('on');
+  const u = userName();
+  if (u) toast('Привет, ' + u + '!');
+  localStorage.setItem('luma.onboarded', '1');
+}
+
+
+
+/* кнопка Google — заработает, когда подключим OAuth на сервере */
+const GOOGLE_ID = '527267878144-08sp1m15tkikgakaaq5ivvkvlrp700p9.apps.googleusercontent.com';
+
+function googleLogin(){
+  if (!GOOGLE_ID){ toast('Вход не настроен'); return; }
+  const back = { onb: onbStep };
+  try { localStorage.setItem('luma.back', JSON.stringify(back)); } catch (e) {}
+  location.href = bridge() + '/auth/google';
+}
+
+function applyTheme(){
+  const t = localStorage.getItem('luma.theme') || 'dark';
+  document.body.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+  const i = $('#themeIco'); if (i) i.textContent = t === 'light' ? '☀' : '☾';
+}
+function applyFs(){
+  const v = localStorage.getItem('luma.fs') || '15';
+  chatEl.style.fontSize = v + 'px';
+  $$('.msg').forEach(m => m.style.fontSize = v + 'px');
+}
+function toggleTheme(){
+  const t = localStorage.getItem('luma.theme') === 'light' ? 'dark' : 'light';
+  localStorage.setItem('luma.theme', t);
+  applyTheme(); toast(t === 'light' ? 'Светлая тема' : 'Тёмная тема');
+}
+
+function openSheet(html){
+  sheetIn.innerHTML = html;
+  sheetIn.style.maxHeight = '86vh';
+  sheetIn.style.overflowY = 'auto';
+  sheet.classList.add('on');
+}
+function closeSheet(){ sheet.classList.remove('on'); }
+
+
+/* ── подсказки на старте ───────────────────────────────── */
+function welcome(){
+  const u = userName();
+  chatEl.innerHTML = '<div class="welcome">'
+    + '<div class="logo">Λ</div>'
+    + '<b>' + (u ? 'Привет, ' + esc(u) + '!' : 'Привет, это Лума') + '</b>'
+    + 'Спроси что угодно — я помню весь разговор.'
+    + '<div class="cards">'
+    + '<div class="card" data-q="Объясни простыми словами, что такое API"><i>?</i>'
+    + '<div><b>Что такое API</b><small>объясни простыми словами</small></div></div>'
+    + '<div class="card" data-q="Помоги придумать план на день, если у меня 3 задачи"><i>✓</i>'
+    + '<div><b>План на день</b><small>разложить задачи по порядку</small></div></div>'
+    + '<div class="card" data-q="Придумай 5 идей для небольшого проекта на телефоне"><i>◆</i>'
+    + '<div><b>Идеи проектов</b><small>5 штук на выбор</small></div></div>'
+    + '</div></div>';
+  $$('#chat [data-q]').forEach(el => el.addEventListener('click', () => {
+    inEl.value = el.dataset.q; syncSend(); send();
+  }));
+}
+
+function stamp(t){
+  return new Date(t || Date.now()).toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' });
+}
+
+/* ── сообщение ─────────────────────────────────────────── */
+function addMsg(kind, text, pics, opts){
+  const w = chatEl.querySelector('.welcome');
+  if (w) w.remove();
+
+  if (kind === 'think') return addThink();
+  if (kind === 'err'){
+    const e = document.createElement('div');
+    e.className = 'msg err';
+    e.style.fontSize = (localStorage.getItem('luma.fs') || '15') + 'px';
+    e.textContent = text;
+    chatEl.append(e); chatEl.scrollTop = chatEl.scrollHeight;
+    return e;
+  }
+
+  const isMe = kind === 'me';
+  const wrap = document.createElement('div');
+  wrap.className = 'turn ' + (isMe ? 'me' : 'ai');
+
+  const av = document.createElement('div');
+  av.className = 'mava ' + (isMe ? 'u' : 'ai');
+  av.textContent = isMe ? (userName() ? userName()[0].toUpperCase() : 'Я') : 'Λ';
+  wrap.append(av);
+
+  const d = document.createElement('div');
+  d.className = 'msg ' + kind + (pics && pics.length ? ' hasimg' : '');
+  d.style.fontSize = (localStorage.getItem('luma.fs') || '15') + 'px';
+  if (pics && pics.length) pics.forEach(src => {
+    const im = document.createElement('img');
+    im.className = 'pic'; im.src = src; im.alt = 'фото';
+    d.append(im);
+  });
+  if (text){
+    const t = document.createElement('div');
+    t.className = 'txt'; t.textContent = text;
+    d.append(t);
+  }
+  wrap.append(d);
+  chatEl.append(wrap);
+
+  d._m = { text: text || '', t: (opts && opts.t) || Date.now(), me: isMe, pics: (pics || []).slice() };
+  chatEl.scrollTop = chatEl.scrollHeight;
+  return d;
+}
+
+function addThink(){
+  const d = document.createElement('div');
+  d.className = 'msg think dots';
+  d.innerHTML = '<span></span><span></span><span></span>';
+  chatEl.append(d); chatEl.scrollTop = chatEl.scrollHeight;
+  return d;
+}
+
+/* ── долгое нажатие ────────────────────────────────────── */
+let holdTimer = null, holdEl = null, holdX = 0, holdY = 0;
+
+function startHold(e){
+  const el = e.target.closest ? e.target.closest('.msg') : null;
+  if (!el || !el._m || el.classList.contains('think') || el.classList.contains('err')) return;
+  clearTimeout(holdTimer);
+  holdEl = el;
+  const p = e.touches ? e.touches[0] : e;
+  holdX = p.clientX; holdY = p.clientY;
+  el.classList.add('hold');
+  holdTimer = setTimeout(() => {
+    el.classList.remove('hold');
+    if (navigator.vibrate) { try { navigator.vibrate(12); } catch (er) {} }
+    openMsgActions(el._m);
+  }, 420);
+}
+function moveHold(e){
+  if (!holdEl) return;
+  const p = e.touches ? e.touches[0] : e;
+  if (Math.abs(p.clientX - holdX) > 12 || Math.abs(p.clientY - holdY) > 12) cancelHold();
+}
+function cancelHold(){
+  clearTimeout(holdTimer);
+  if (holdEl) holdEl.classList.remove('hold');
+  holdEl = null;
+}
+
+function openMsgActions(m){
+  const time = new Date(m.t).toLocaleString('ru', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+  const who = m.me ? 'Твоё сообщение' : 'Ответ Лумы';
+  openSheet('<h3><span>' + who + '</span><button id="cs">×</button></h3>'
+    + '<p style="color:var(--mu);font-size:13px;margin:-4px 0 14px">' + time + '</p>'
+    + '<div class="row" id="cpMsg"><i>⧉</i><div><b>Скопировать текст</b><small>'
+    + (m.text ? esc(m.text.slice(0, 40)) + (m.text.length > 40 ? '…' : '') : 'только картинка')
+    + '</small></div></div>'
+    + (m.pics && m.pics.length ? '<div class="row" id="cpImg"><i>▣</i><div><b>Скачать картинку</b><small>'
+        + m.pics.length + ' шт.</small></div></div>' : '')
+    + (m.me ? '' : '<div class="row" id="againMsg"><i>↻</i><div><b>Ответить заново</b><small>переспросить модель</small></div></div>'));
+  $('#cs').addEventListener('click', closeSheet);
+
+  const cp = $('#cpMsg');
+  if (cp) cp.addEventListener('click', () => {
+    if (!m.text) return toast('В этом сообщении только фото');
+    const done = () => { closeSheet(); toast('Скопировано'); };
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(m.text).then(done).catch(() => fallbackCopy(m.text, done));
+    } else fallbackCopy(m.text, done);
+  });
+
+  const ci = $('#cpImg');
+  if (ci) ci.addEventListener('click', () => {
+    m.pics.forEach((src, i) => {
+      const a = document.createElement('a');
+      a.href = src; a.download = 'luma-' + (i + 1) + '.jpg';
+      document.body.append(a); a.click(); a.remove();
+    });
+    closeSheet(); toast('Картинка сохранена');
+  });
+
+  const ag = $('#againMsg');
+  if (ag) ag.addEventListener('click', () => {
+    closeSheet();
+    if (busy) return toast('Подожди, ещё думаю');
+    const last = messages[messages.length - 1];
+    if (last && last.role === 'assistant') messages.pop();
+    const turns = chatEl.querySelectorAll('.turn');
+    if (turns.length) turns[turns.length - 1].remove();
+    if (!messages.length) return;
+    askServer();
+  });
+}
+
+function fallbackCopy(text, done){
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.append(ta); ta.select();
+  try { document.execCommand('copy'); done(); }
+  catch (e){ toast('Не получилось скопировать'); }
+  ta.remove();
+}
+
+/* ── фото ──────────────────────────────────────────────── */
+function renderPreviews(){
+  const box = $('#previews');
+  if (!box) return;
+  if (!pending.length){ box.classList.remove('on'); box.innerHTML = ''; return; }
+  box.classList.add('on');
+  box.innerHTML = pending.map((src, i) =>
+    '<div class="pv"><img src="' + src + '" alt=""><button data-del="' + i + '">×</button></div>').join('');
+  $$('#previews [data-del]').forEach(b => b.addEventListener('click', () => {
+    pending.splice(+b.dataset.del, 1); renderPreviews(); syncSend();
+  }));
+}
+
+function shrink(file, cb){
+  const fr = new FileReader();
+  fr.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const MAX = 900;
+      let w = img.width, h = img.height;
+      if (w > MAX || h > MAX){ const k = Math.min(MAX / w, MAX / h); w = Math.round(w * k); h = Math.round(h * k); }
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      try { cb(c.toDataURL('image/jpeg', 0.72)); } catch (e){ cb(fr.result); }
+    };
+    img.onerror = () => cb(fr.result);
+    img.src = fr.result;
+  };
+  fr.readAsDataURL(file);
+}
+
+function pickFiles(files){
+  const list = [].slice.call(files || []).filter(f => /^image\//.test(f.type));
+  if (!list.length) return;
+  if (pending.length + list.length > 3) return toast('Можно до 3 фото за раз');
+  list.forEach(f => shrink(f, (src) => { pending.push(src); renderPreviews(); syncSend(); }));
+}
+
+function syncSend(){
+  sendBtn.disabled = !(inEl.value.trim() || pending.length);
+}
+
+/* ── запрос к серверу ──────────────────────────────────── */
+async function send(){
+  const text = inEl.value.trim();
+  if ((!text && !pending.length) || busy) return;
+  const pics = pending.slice();
+  inEl.value = ''; inEl.style.height = 'auto';
+  pending = []; renderPreviews(); syncSend();
+  addMsg('me', text, pics);
+  const m = { role: 'user', content: text, t: Date.now() };
+  if (pics.length) m.images = pics;
+  messages.push(m);
+  saveHist();
+  await askServer();
+}
+
+async function askServer(){
+  busy = true; sendBtn.disabled = true;
+  stateEl.textContent = 'думает…';
+  const think = addThink();
+
+  try {
+    const r = await fetch(bridge() + '/chat', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ messages: messages.slice(-20), model: model(), src: (modelObj() || {}).src || 'gemini' })
+    });
+    const d = await r.json().catch(() => ({}));
+    think.remove();
+    if (!r.ok || d.error){
+      addMsg('err', shortErr(d.error || ('HTTP ' + r.status)));
+      stateEl.textContent = 'ошибка';
+      return;
+    }
+    addMsg('ai', d.text || '(пусто)');
+    messages.push({ role: 'assistant', content: d.text || '', t: Date.now() });
+    saveHist();
+    const o = modelObj();
+    stateEl.textContent = o ? o.name : 'готова';
+  } catch (e){
+    think.remove();
+    addMsg('err', 'Нет связи с сервером. Проверь адрес в настройках и интернет.');
+    stateEl.textContent = 'нет связи';
+  } finally {
+    busy = false; syncSend();
+  }
+}
+
+function shortErr(t){
+  const s = String(t);
+  if (/API key not valid/i.test(s)) return 'Ключ Gemini не подошёл. Проверь GEMINI_KEY на сервере.';
+  if (/high demand|overloaded|quota/i.test(s)) return 'Модель сейчас перегружена. Попробуй другую или повтори позже.';
+  if (/нет ключа/i.test(s)) return 'На сервере нет ключа GEMINI_KEY.';
+  return s.slice(0, 200);
+}
+
+/* ── чаты ──────────────────────────────────────────────── */
+function chatsAll(){
+  try { const o = JSON.parse(localStorage.getItem(LS_CHATS) || '{}'); return (o && typeof o === 'object') ? o : {}; }
+  catch (e){ return {}; }
+}
+function chatsSave(o){ try { localStorage.setItem(LS_CHATS, JSON.stringify(o)); } catch (e){} }
+
+function curId(){ return localStorage.getItem(LS_CUR) || ''; }
+function setCur(id){ localStorage.setItem(LS_CUR, id || ''); }
+
+function chatTitle(list){
+  const first = (list || []).find(m => m.role === 'user' && m.content);
+  if (first) return first.content.slice(0, 42);
+  const withPic = (list || []).find(m => m.images && m.images.length);
+  if (withPic) return 'Фото';
+  return 'Новый чат';
+}
+
+function saveHist(){
+  if (localStorage.getItem('luma.keephist') === '0') return;
+  try {
+    localStorage.setItem(LS_HIST, JSON.stringify(messages.slice(-40)));
+    if (!messages.length) return;
+    let id = curId();
+    const all = chatsAll();
+    if (!id){ id = 'c' + Date.now().toString(36); setCur(id); }
+    all[id] = { id: id, title: chatTitle(messages), at: Date.now(), msgs: messages.slice(-60) };
+    chatsSave(all);
+    paintRecent();
+  } catch (e){}
+}
+function loadHist(){
+  try { const a = JSON.parse(localStorage.getItem(LS_HIST) || '[]'); return Array.isArray(a) ? a : []; }
+  catch (e){ return []; }
+}
+
+function renderChat(){
+  chatEl.innerHTML = '';
+  if (!messages.length) return welcome();
+  messages.forEach(m => addMsg(m.role === 'user' ? 'me' : 'ai', m.content, m.images, { t: m.t }));
+  chatEl.scrollTop = chatEl.scrollHeight;
+}
+
+function newChat(){
+  messages = []; setCur('');
+  try { localStorage.removeItem(LS_HIST); } catch (e){}
+  chatEl.innerHTML = ''; welcome();
+  stateEl.textContent = 'готова';
+  paintRecent();
+  closeSide();
+  toast('Новый чат');
+}
+
+function openChat(id){
+  const c = chatsAll()[id];
+  if (!c) return;
+  messages = (c.msgs || []).slice();
+  setCur(id);
+  try { localStorage.setItem(LS_HIST, JSON.stringify(messages.slice(-40))); } catch (e){}
+  renderChat();
+  stateEl.textContent = 'готова';
+  closeSide();
+}
+
+function delChat(id, ev){
+  if (ev) ev.stopPropagation();
+  const all = chatsAll();
+  delete all[id];
+  chatsSave(all);
+  if (curId() === id){ messages = []; setCur(''); chatEl.innerHTML = ''; welcome(); }
+  paintRecent();
+  toast('Чат удалён');
+}
+
+function paintRecent(){
+  const box = $('#sRecent');
+  if (!box) return;
+  const all = Object.values(chatsAll()).sort((a, b) => b.at - a.at).slice(0, 12);
+  if (!all.length){
+    box.innerHTML = '<div class="empty">Пока пусто. Напиши что-нибудь — чат появится здесь.</div>';
+    return;
+  }
+  const cur = curId();
+  box.innerHTML = all.map(c =>
+    '<div class="r' + (c.id === cur ? ' on' : '') + '" data-chat="' + c.id + '">'
+    + '<span>' + esc(c.title || 'Чат') + '</span>'
+    + '<b data-del="' + c.id + '">×</b></div>').join('');
+  $$('#sRecent [data-chat]').forEach(el => el.addEventListener('click', (e) => {
+    if (e.target.dataset.del) return;
+    openChat(el.dataset.chat);
+  }));
+  $$('#sRecent [data-del]').forEach(el => el.addEventListener('click', (e) => delChat(el.dataset.del, e)));
+}
+
+function openProfile(){
+  closeSide();
+  const u = userName() || 'Гость';
+  openSheet('<h3><span>Профиль</span><button id="cs">×</button></h3>'
+    + '<div style="display:flex;align-items:center;gap:14px;margin:6px 0 18px">'
+    + '<div style="width:52px;height:52px;border-radius:50%;background:var(--grad);display:grid;place-items:center;'
+    + 'font-size:22px;font-weight:900;color:#fff">' + esc(u[0].toUpperCase()) + '</div>'
+    + '<div><b style="display:block;font-size:16px">' + esc(u) + '</b>'
+    + '<small style="color:var(--mu);font-size:12.5px">' + (u === 'Гость' ? 'войди через Google' : 'вход через Google') + '</small></div></div>'
+    + '<div class="row"><i>◫</i><div><b>Чатов: ' + Object.keys(chatsAll()).length + '</b><small>хранятся в этом браузере</small></div></div>'
+    + '<div class="row" id="outAcc" style="border-color:#55212c"><i style="background:#2a1218;color:#ff7d8b">⏻</i>'
+    + '<div><b>Выйти</b><small>стереть профиль и историю</small></div></div>');
+  $('#cs').addEventListener('click', closeSheet);
+  $('#outAcc').addEventListener('click', () => {
+    localStorage.removeItem(LS_USER);
+    localStorage.removeItem(LS_HIST);
+    localStorage.removeItem(LS_CHATS);
+    localStorage.removeItem(LS_CUR);
+    localStorage.removeItem('luma.onboarded');
+    messages = [];
+    closeSheet(); closeSide();
+    setTimeout(() => location.reload(), 200);
+  });
+}
+
+function openSide(){
+  paintRecent();
+  $('#side').classList.add('on');
+  $('#scrim').classList.add('on');
+}
+function closeSide(){
+  const sd = $('#side'), sc = $('#scrim');
+  if (sd) sd.classList.remove('on');
+  if (sc) sc.classList.remove('on');
+}
+
+function openImages(){
+  const all = [];
+  Object.values(chatsAll()).forEach(c => (c.msgs || []).forEach(m => {
+    if (m.images && m.images.length) m.images.forEach(src => all.push({ src: src }));
+  }));
+  messages.forEach(m => { if (m.images) m.images.forEach(src => all.push({ src: src })); });
+  closeSide();
+  openSheet('<h3><span>Изображения</span><button id="cs">×</button></h3>'
+    + (all.length
+      ? '<div class="imgs">' + all.map(o => '<img src="' + o.src + '" alt="">').join('') + '</div>'
+        + '<p style="color:var(--mu);font-size:12.5px;margin:12px 0 0">Всего: ' + all.length + '. Нажми на фото, чтобы сохранить.</p>'
+      : '<p style="color:var(--mu);font-size:14px;line-height:1.6;margin:0">Пока нет картинок. Прикрепи фото скрепкой — они появятся здесь.</p>'));
+  $('#cs').addEventListener('click', closeSheet);
+  $$('#sheetIn .imgs img').forEach(im => im.addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.href = im.src; a.download = 'luma.jpg';
+    document.body.append(a); a.click(); a.remove();
+    toast('Сохранено');
+  }));
+}
+
+/* ── список моделей с сервера ──────────────────────────── */
+async function loadModels(){
+  try {
+    const r = await fetch(bridge() + '/models');
+    const d = await r.json();
+    models = (d.models || []).map(m => typeof m === 'string' ? { id: m, name: m, src: 'gemini' } : m).slice(0, 14);
+    if (!model() && models.length) setModel(models[0].id);
+    else paintModels();
+  } catch (e){
+    models = [];
+    paintModels();
+  }
+}
+
+/* ── настройки ─────────────────────────────────────────── */
+function openSettings(){
+  const th = localStorage.getItem('luma.theme') || 'dark';
+  const fs = localStorage.getItem('luma.fs') || '15';
+  const sendEnt = localStorage.getItem('luma.enter') === '1';
+  const noAuto = localStorage.getItem('luma.draft') === '0';
+  const cur = modelObj();
+
+  const pick = (arr, c2, attr) => arr.map(o =>
+    '<div class="row" data-' + attr + '="' + o[0] + '" style="' + (String(c2) === String(o[0]) ? 'border-color:#55212c;background:#1e1116' : '') + '">'
+    + '<i>' + (String(c2) === String(o[0]) ? '✓' : '·') + '</i><div><b>' + o[1] + '</b><small>' + (o[2] || '') + '</small></div></div>').join('');
+
+  openSheet('<h3><span>⚙ Настройки</span><button id="cs">×</button></h3>'
+    + '<div class="sep">Тема</div>'
+    + pick([['dark', 'Тёмная', 'как сейчас'], ['light', 'Светлая', 'для яркого дня']], th, 'th')
+    + '<div class="sep">Размер текста в чате</div>'
+    + pick([['13', '13 px'], ['15', '15 px'], ['17', '17 px'], ['19', '19 px']], fs, 'fs')
+    + '<div class="sep">Модель по умолчанию</div>'
+    + '<div class="row" id="setModel"><i>◆</i><div><b>' + (cur ? esc(shortName(cur.name)) : 'не выбрана') + '</b><small>нажми, чтобы сменить</small></div></div>'
+    + '<div class="sep">Отправка</div>'
+    + pick([['0', 'Enter — новая строка', 'классика для телефона'], ['1', 'Enter — отправка', 'на компьютере удобнее']], sendEnt ? '1' : '0', 'ent')
+    + '<div class="sep">Поведение</div>'
+    + '<div class="row" data-auto="1"><i>' + (noAuto ? '·' : '✓') + '</i><div><b>Сохранять черновик</b><small>текст не пропадёт, если закрыть</small></div></div>'
+    + '<div class="row" id="keepHist"><i>' + (localStorage.getItem('luma.keephist') === '0' ? '·' : '✓') + '</i><div><b>Помнить диалог</b><small>при следующем открытии</small></div></div>'
+    + '<div class="sep">Сервер</div>'
+    + '<div style="background:var(--sf);border:1px solid var(--ln);border-radius:13px;padding:11px 13px;margin-bottom:9px">'
+    + '<input id="brg" value="' + esc(bridge()) + '" placeholder="https://…" style="width:100%;background:none;border:0;'
+    + 'outline:0;color:var(--tx);font:inherit;font-size:13.5px"></div>'
+    + '<button id="saveBrg" style="width:100%;padding:13px;border-radius:13px;border:0;background:var(--grad);'
+    + 'color:#fff;font:inherit;font-weight:800;font-size:14.5px;cursor:pointer">Сохранить адрес</button>'
+    + '<div class="row" id="ping" style="margin-top:9px"><i>●</i><div><b>Проверить сервер</b><small>живой ли мостик и есть ли ключи</small></div></div>'
+    + '<div class="sep">Профиль</div>'
+    + '<div class="row"><i>' + (userName() ? userName()[0].toUpperCase() : '?') + '</i><div><b>' + (userName() || 'Гость') + '</b><small>аккаунт Google</small></div></div>'
+    + '<div class="sep">Прочее</div>'
+    + '<div class="row" id="about"><i>i</i><div><b>О Луме</b><small>версия 0.4 · Nevix AI</small></div></div>'
+    + '<div class="row" id="wipe" style="border-color:#55212c"><i style="background:#2a1218;color:#ff7d8b">×</i><div><b>Удалить историю</b><small>все диалоги в этом браузере</small></div></div>');
+
+  $('#cs').addEventListener('click', closeSheet);
+  $$('#sheetIn [data-th]').forEach(el => el.addEventListener('click', () => {
+    localStorage.setItem('luma.theme', el.dataset.th); applyTheme(); openSettings();
+  }));
+  $$('#sheetIn [data-fs]').forEach(el => el.addEventListener('click', () => {
+    localStorage.setItem('luma.fs', el.dataset.fs); applyFs(); openSettings();
+  }));
+  $$('#sheetIn [data-ent]').forEach(el => el.addEventListener('click', () => {
+    localStorage.setItem('luma.enter', el.dataset.ent); openSettings();
+  }));
+  $$('#sheetIn [data-auto]').forEach(el => el.addEventListener('click', () => {
+    localStorage.setItem('luma.draft', noAuto ? '1' : '0'); openSettings();
+  }));
+  const kh = $('#keepHist');
+  if (kh) kh.addEventListener('click', () => {
+    const v = localStorage.getItem('luma.keephist') === '0' ? '1' : '0';
+    localStorage.setItem('luma.keephist', v);
+    if (v === '0'){ localStorage.removeItem(LS_HIST); localStorage.removeItem(LS_CHATS); }
+    openSettings();
+  });
+  const sm = $('#setModel');
+  if (sm) sm.addEventListener('click', () => { closeSheet(); setTimeout(openModelSheet, 120); });
+
+  const ab = $('#about');
+  if (ab) ab.addEventListener('click', () => {
+    openSheet('<h3><span>О Луме</span><button id="cs">×</button></h3>'
+      + '<p style="color:#a3a3b2;font-size:14px;line-height:1.6;margin:0 0 12px">'
+      + 'Лума 0.4 — чат с несколькими нейросетями. Модели: Google Gemini и бесплатные OpenRouter.<br><br>'
+      + 'Сервер: Nevix AI на Render.<br>Чаты хранятся только в этом браузере, никуда не отправляются.<br><br>'
+      + 'Умеет: помнит разговор, меняет модель на лету, понимает фото, объясняет ошибки по-русски.</p>');
+    $('#cs').addEventListener('click', closeSheet);
+  });
+
+  $('#saveBrg').addEventListener('click', () => {
+    const v = $('#brg').value.trim();
+    if (!v) return;
+    localStorage.setItem(LS_BRIDGE, v);
+    closeSheet(); toast('Адрес сохранён'); loadModels();
+  });
+  $('#ping').addEventListener('click', async () => {
+    toast('Проверяю…');
+    try {
+      const r = await fetch(bridge() + '/health');
+      const d = await r.json();
+      const bits = [];
+      if (d.hasKey) bits.push('Gemini');
+      if (d.hasOpenRouter) bits.push('OpenRouter');
+      toast(d.ok ? 'Сервер живой · ' + (bits.join(' + ') || 'нет ключей') : 'Сервер ответил странно');
+    } catch (e){ toast('Сервер не отвечает'); }
+  });
+  $('#wipe').addEventListener('click', () => {
+    localStorage.removeItem(LS_HIST); localStorage.removeItem(LS_CHATS); localStorage.removeItem(LS_CUR);
+    messages = [];
+    closeSheet(); welcome(); paintRecent(); toast('История удалена');
+  });
+}
+
+/* ── события ───────────────────────────────────────────── */
+sendBtn.addEventListener('click', send);
+inEl.addEventListener('input', () => {
+  inEl.style.height = 'auto';
+  inEl.style.height = Math.min(140, inEl.scrollHeight) + 'px';
+  syncSend();
+  if (localStorage.getItem('luma.draft') !== '0'){
+    try { localStorage.setItem('luma.drafttext', inEl.value); } catch (e){}
+  }
+});
+inEl.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' || e.shiftKey) return;
+  const wantSend = localStorage.getItem('luma.enter') === '1' || window.innerWidth > 700;
+  if (wantSend){ e.preventDefault(); send(); }
+});
+$('#mbtn').addEventListener('click', openModelSheet);
+$('#attach').addEventListener('click', () => $('#fileIn').click());
+$('#fileIn').addEventListener('change', (e) => { pickFiles(e.target.files); e.target.value = ''; });
+$('#googleBtn').addEventListener('click', googleLogin);
+$('#onbNext2').addEventListener('click', () => { onbStep = 3; paintOnb(); });
+$('#onbFinish').addEventListener('click', onbFinishAll);
+$('#menuBtn').addEventListener('click', openSide);
+$('#scrim').addEventListener('click', closeSide);
+$('#sNew').addEventListener('click', () => { newChat(); });
+$('#sChats').addEventListener('click', () => { closeSide(); if (!messages.length) toast('Начни чат — он появится в «Недавние»'); });
+$('#sImages').addEventListener('click', openImages);
+$('#sSet').addEventListener('click', () => { closeSide(); setTimeout(openSettings, 180); });
+$('#sProf').addEventListener('click', openProfile);
+
+/* свайп от левого края — меню */
+let swX = 0, swY = 0, swOn = false;
+chatEl.addEventListener('touchstart', (e) => {
+  const t = e.touches[0];
+  swOn = t.clientX < 26;
+  swX = t.clientX; swY = t.clientY;
+}, { passive: true });
+chatEl.addEventListener('touchmove', (e) => {
+  if (!swOn) return;
+  const t = e.touches[0];
+  if (t.clientX - swX > 60 && Math.abs(t.clientY - swY) < 45){ swOn = false; openSide(); }
+}, { passive: true });
+
+/* долгое нажатие */
+chatEl.addEventListener('touchstart', startHold, { passive: true });
+chatEl.addEventListener('touchend', cancelHold);
+chatEl.addEventListener('touchcancel', cancelHold);
+chatEl.addEventListener('touchmove', moveHold, { passive: true });
+chatEl.addEventListener('mousedown', startHold);
+chatEl.addEventListener('mouseup', cancelHold);
+chatEl.addEventListener('mouseleave', cancelHold);
+chatEl.addEventListener('mousemove', moveHold);
+chatEl.addEventListener('contextmenu', (e) => { if (e.target.closest('.msg')) e.preventDefault(); });
+sheet.addEventListener('click', (e) => { if (e.target === sheet) closeSheet(); });
+
+function afterLogin(){
+  const q = location.search;
+  if (q.indexOf('login=ok') < 0) return false;
+  try { history.replaceState({}, '', location.pathname); } catch (e) {}
+  const em = localStorage.getItem('luma.email') || '';
+  if (em) setUser(em.split('@')[0].slice(0, 20));
+  let back = {};
+  try { back = JSON.parse(localStorage.getItem('luma.back') || '{}'); } catch (e) {}
+  localStorage.removeItem('luma.back');
+  onbStep = back.onb && back.onb > 1 ? 3 : (back.onb ? 2 : 2);
+  paintOnb();
+  showOnb();
+  toast('Ты вошёл: ' + (userName() || 'Google'));
+  return true;
+}
+
+/* ── старт ─────────────────────────────────────────────── */
+(function boot(){
+  applyTheme(); applyFs();
+  if (location.search.indexOf('login=') >= 0) { afterLogin(); }
+else if (!userName() || localStorage.getItem('luma.onboarded') !== '1') setTimeout(showOnb, 250);
+  const dt = localStorage.getItem('luma.drafttext');
+  if (dt && localStorage.getItem('luma.draft') !== '0'){ inEl.value = dt; }
+  const cid = curId();
+  const all = chatsAll();
+  if (cid && all[cid] && all[cid].msgs && all[cid].msgs.length){
+    messages = all[cid].msgs.slice();
+  } else {
+    messages = loadHist();
+  }
+  renderChat();
+  paintRecent();
+  paintProf();
+  loadModels();
+})();
+</script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a62101366b232682',t:'MTc5NTk0ODkzNg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a62101366b232682',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
